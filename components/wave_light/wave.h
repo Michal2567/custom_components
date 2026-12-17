@@ -23,7 +23,7 @@ class Wave {
     requested_ = on;
     if (!count_) {
       // Hold geometry and speed until the train of edges has passed.
-      duration_ = std::clamp(duration, 500u, 10000u);
+      duration_ = std::clamp<uint32_t>(duration, 500u, 10000u);
       length_ = std::max(1, length);
       reverse_ = reverse;
       const float w = std::clamp(width, 1, length_);
