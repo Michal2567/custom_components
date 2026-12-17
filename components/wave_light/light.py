@@ -3,7 +3,7 @@ import esphome.config_validation as cv
 from esphome.components import light, number
 from esphome.const import CONF_OUTPUT_ID
 
-DEPENDENCIES = ["number", "esp32_rmt_led_strip"]
+DEPENDENCIES = ["number", "esp32"]
 WaveLight = cg.esphome_ns.namespace("wave_light").class_(
     "WaveLight", light.LightOutput, cg.Component
 )
