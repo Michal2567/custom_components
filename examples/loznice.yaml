@@ -1,0 +1,69 @@
+# Offline example for ESPHome 2026.12.1. No network, API or OTA credentials.
+esphome:
+  name: svetlo-loznice
+  friendly_name: Světlo Ložnice
+esp32:
+  board: esp32dev
+  framework:
+    type: arduino
+
+external_components:
+  - source:
+      type: local
+      path: ../components
+    components: [wave_light]
+
+number:
+  - platform: template
+    name: Rychlost animace
+    id: anim_speed
+    unit_of_measurement: s
+    min_value: 0.5
+    max_value: 10.0
+    step: 0.5
+    initial_value: 2.5
+    mode: box
+    optimistic: true
+    restore_value: true
+
+light:
+  - platform: esp32_rmt_led_strip
+    internal: true
+    id: strip_bus
+    pin: GPIO23
+    num_leds: 141
+    channel_colors: RGB
+    bit0_high: 300ns
+    bit0_low: 950ns
+    bit1_high: 900ns
+    bit1_low: 350ns
+    reset_low: 350us
+    default_transition_length: 0s
+    restore_mode: ALWAYS_OFF
+  - platform: wave_light
+    id: led_hw
+    name: Ambient Light HW
+    strip: strip_bus
+    duration_number: anim_speed
+    edge_width: 20
+    reverse: false
+    restore_mode: ALWAYS_OFF
+    default_transition_length: 0s
+
+binary_sensor:
+  - platform: gpio
+    id: phys_switch
+    internal: true
+    pin:
+      number: GPIO4
+      inverted: true
+      mode:
+        input: true
+        pullup: true
+    filters:
+      - delayed_on: 50ms
+      - delayed_off: 50ms
+    on_press:
+      - light.turn_on: led_hw
+    on_release:
+      - light.turn_off: led_hw

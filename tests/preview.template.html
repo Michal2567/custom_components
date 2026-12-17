@@ -1,0 +1,34 @@
+<!doctype html><html lang="cs"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ložnice · simulace WS2815</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101417;color:#f6f1e7;font:16px system-ui}main{max-width:1080px;margin:9vh auto;padding:24px}small{color:#eabb87;letter-spacing:2px}h1{font-size:clamp(26px,5vw,47px);margin:10px 0 32px}button,select{background:#242d32;color:inherit;padding:12px;border:1px solid #49565a;border-radius:8px;font:inherit;max-width:100%}button{cursor:pointer}canvas{width:100%;height:130px;display:block;margin:12px 0}input{width:100%;accent-color:#ffc78e;margin:20px 0}section{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}output{color:#fac68f;font-variant-numeric:tabular-nums}p{color:#b6c4ca;line-height:1.55}#play{background:#ffcf96;color:#191510;font-weight:600}
+</style><main><small>WS2815　 /　141 LED　 /　2,5 s</small><h1>Světlo v ložnici</h1>
+<section><select id="mode" aria-label="Scénář"><option>Vypnutí po 0,8 s</option><option>Opětovné zapnutí v 1,5 s</option><option>Krátký impulz 0,1 s</option></select><output id="time"></output></section>
+<canvas id="led" width="1692" height="180"></canvas><section><span>LED 1</span><span id="events"></span><span>LED 141</span></section>
+<input id="track" type="range" min="0" max="450" value="140" aria-label="Čas simulace">
+<section><div><button id="play">Přehrát od začátku</button> <button id="pause">Pauza</button></div><select id="speed" aria-label="Rychlost"><option value="1">1×</option><option value=".5">0,5×</option><option value=".25">0,25×</option></select></section>
+<p>Obě hrany postupují zleva doprava. Při předčasném vypnutí mezi nimi zůstane svítící úsek. Posuvníkem můžeš procházet jednotlivé snímky po 10 ms.</p>
+<p>Lokální simulace bez spojení se světlem. Barva je ilustrativní.</p></main>
+<script>
+const data=atob("@DATA@"),get=id=>document.getElementById(id),ctx=get("led").getContext("2d");
+const track=get("track"),mode=get("mode"),speed=get("speed");
+let f=140,last=0,run=false;
+function draw(){
+ const n=Math.round(f),k=mode.selectedIndex;
+ track.value=n;
+ get("time").textContent=(n/100).toFixed(2).replace(".",",")+" s";
+ get("events").textContent=["0 s ZAP · 0,8 s VYP","0 s ZAP · 0,8 s VYP · 1,5 s ZAP","0 s ZAP · 0,1 s VYP"][k];
+ ctx.clearRect(0,0,1692,180);
+ for(let i=0;i<141;i++){
+  const a=data.charCodeAt((k*451+n)*141+i)/255;
+  ctx.fillStyle="#283137";ctx.fillRect(i*12+1,70,10,40);
+  if(a){ctx.fillStyle="rgba(255,199,127,"+a+")";ctx.shadowColor=ctx.fillStyle;ctx.shadowBlur=26;ctx.fillRect(i*12+1,70,10,40);ctx.shadowBlur=0}
+ }
+}
+function tick(t){if(!run)return;f=Math.min(450,f+(t-last)*Number(speed.value)/10);last=t;draw();run=f<450;if(run)requestAnimationFrame(tick)}
+get("play").onclick=()=>{f=0;last=performance.now();if(!run)requestAnimationFrame(tick);run=true};
+get("pause").onclick=()=>{run=false};
+track.oninput=()=>{run=false;f=+track.value;draw()};
+mode.onchange=()=>{run=false;f=[140,210,120][mode.selectedIndex];draw()};
+draw();
+</script></html>
